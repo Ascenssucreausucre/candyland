@@ -46,7 +46,19 @@
       },
       {
         "speaker": "alice",
-        "text": "D'accord.",
+        "text": "D'accord."
+      },
+      {
+        "speaker": "veronica",
+        "text": "Si si los tapas"
+      },
+      {
+        "speaker": "{name}",
+        "text": "??"
+      },
+      {
+        "speaker": "alice",
+        "text": "jsp sah",
         "end": true
       }
     ]
