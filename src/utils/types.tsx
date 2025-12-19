@@ -19,5 +19,6 @@ export type Chapter = {
   chapterId: string;
   characters: string[];
   startNode: string;
+  startCharacters: string[];
   nodes: Record<string, InlineNode[]>;
 };

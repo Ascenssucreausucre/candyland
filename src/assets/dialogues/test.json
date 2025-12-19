@@ -2,6 +2,7 @@
   "chapterId": "1",
   "chapterName": "le début",
   "characters": ["alice"],
+  "startCharacters": ["alice", "{name}"],
   "startNode": "intro",
   "nodes": {
     "intro": [

@@ -9,18 +9,30 @@ type Props = {
   onApplyEffects?: (effects?: { affection?: number }) => void;
 };
 
+type Slot = {
+  name: string | null;
+};
+
 export default function DialogueBox({
   chapter,
   userName,
   onComplete,
   onApplyEffects,
 }: Props) {
+  const startCharacters = chapter.startCharacters;
+
   const [script, setScript] = useState<InlineNode[]>(
     chapter.nodes[chapter.startNode]
   );
   const [index, setIndex] = useState(0);
   const [displayText, setDisplayText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [slots, setSlots] = useState<[Slot, Slot]>([
+    { name: null },
+    { name: null },
+  ]);
+
+  const [activeSlot, setActiveSlot] = useState<0 | 1>(1);
 
   console.log(isTyping);
 
@@ -52,6 +64,47 @@ export default function DialogueBox({
       if (typingRef.current) clearInterval(typingRef.current);
     };
   }, [index, script]);
+
+  useEffect(() => {
+    if (!speaker) return;
+    if (startCharacters && slots[0].name === null) {
+      setSlots((prev) => {
+        if (prev[0].name !== null || prev[1].name !== null) {
+          return prev;
+        }
+
+        const left = startCharacters[0] ?? null;
+        const right = startCharacters[1] ?? null;
+
+        return [{ name: left }, { name: right }];
+      });
+    }
+
+    setSlots((prev) => {
+      const left = prev[0];
+      const right = prev[1];
+
+      // déjà présent
+      if (left.name === speaker) {
+        setActiveSlot(0);
+        return prev;
+      }
+
+      if (right.name === speaker) {
+        setActiveSlot(1);
+        return prev;
+      }
+
+      // nouveau speaker
+      const replaceIndex = activeSlot === 0 ? 1 : 0;
+
+      const next: [Slot, Slot] = [...prev] as [Slot, Slot];
+      next[replaceIndex] = { name: speaker };
+
+      setActiveSlot(replaceIndex);
+      return next;
+    });
+  }, [speaker]);
 
   const handleNext = () => {
     const clickSound = new Audio(dialogueSkip);
@@ -102,12 +155,38 @@ export default function DialogueBox({
 
   return (
     <div
-      className="cursor-pointer rounded-2xl border border-black py-5 px-10 relative w-xl min-h-24 flex flex-col justify-center"
+      className="cursor-pointer rounded-2xl border border-black py-5 px-10 relative w-xl min-h-24 flex flex-col justify-center mx-auto mt-32  bg-white"
       onClick={handleNext}
     >
-      <h2 className="absolute text-2xl -top-5 left-5 bg-amber-500 py-1 px-2.5 rounded-xl">
-        {speaker}
-      </h2>
+      <div className="absolute -top-15 left-0 flex items-center justify-between px-12 w-full h-32 select-none">
+        {slots.map((slot, i) => (
+          <div className="relative">
+            <h2
+              className={`text-2xl  py-1 px-2.5 rounded-xl bg-amber-500 ${
+                activeSlot === i ? "opacity-100" : "opacity-0"
+              }`}
+              key={i}
+            >
+              {slot.name}
+            </h2>
+            <img
+              key={i}
+              src={
+                slot.name
+                  ? `/assets/characters/${
+                      slot.name === userName
+                        ? "{name}"
+                        : slot.name.toLowerCase()
+                    }/default.png`
+                  : "/assets/empty.png"
+              }
+              className={`transition-opacity absolute -top-30 -z-10 h-45 aspect-1/2 ${
+                activeSlot === i ? "opacity-100" : "opacity-40"
+              } ${i === 0 ? "left-0" : "right-0"}`}
+            />
+          </div>
+        ))}
+      </div>
       <p className="select-none">{displayText}</p>
 
       {!isTyping && line.choices && (
