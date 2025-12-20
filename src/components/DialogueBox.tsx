@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import dialogueSkip from "../assets/audio/skip.mp3";
+import dialogueSkip from "../assets/audio/skip.wav";
 import type { Chapter, InlineNode, Choice } from "../utils/types";
 
 type Props = {
