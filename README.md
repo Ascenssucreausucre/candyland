@@ -1,73 +1,175 @@
-# React + TypeScript + Vite
+# 🧠 E2G — Roadmap & Organisation
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## 🎯 Vision
 
-Currently, two official plugins are available:
+Jeu de drague narratif absurde, inspiré d’Amour Sucré.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Objectifs :
 
-## React Compiler
+- dialogues à choix
+- affinité par personnage
+- progression par chapitres
+- MVP simple, extensible
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🧱 PHASE 0 — Foundations (EN COURS)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Backend
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- [x] API Express + TypeScript
+- [x] Prisma 7 configuré (adapter-pg)
+- [x] PostgreSQL connecté
+- [x] Modèle User
+- [x] Auth JWT (login + middleware)
+- [x] Modèle PlayerState
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### Frontend
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- [x] React + Vite + TypeScript
+- [x] Tailwind CSS
+- [x] DialogueBox (typing + skip)
+- [x] Système de dialogue JSON inline
+
+---
+
+## 🚀 PHASE 1 — MVP JOUABLE (PRIORITÉ)
+
+### 🎯 Objectif
+
+Un utilisateur peut jouer **un chapitre complet**, avec sauvegarde.
+
+---
+
+### 🧩 Backend — Player & Progression
+
+#### PlayerState
+
+- [ ] GET /me
+- [ ] GET /me/state
+- [ ] PATCH /me/state
+
+PlayerState doit contenir :
+
+- [ ] currentChapterId
+- [ ] currentNodeId (ou index)
+- [ ] currency
+- [ ] flags (JSON)
+- [ ] unlockedChapters (string[])
+
+---
+
+### 📚 Chapitres
+
+#### Modèle Chapter
+
+- [ ] id
+- [ ] title
+- [ ] order (Int)
+- [ ] cost
+- [ ] active
+
+#### DialogueData
+
+- [ ] id
+- [ ] chapterId
+- [ ] content (JSON)
+
+#### API
+
+- [ ] GET /chapters
+- [ ] GET /chapters/:id
+
+Règles :
+
+- le chapitre suivant est déterminé par `order`
+- aucun lien hardcodé vers le chapitre suivant
+- un chapitre inactif n’est jamais retourné
+
+---
+
+### 💬 Front — Dialogue Engine
+
+- [ ] Lecture du DialogueData JSON
+- [ ] Injection des scripts de choix (nextScript)
+- [ ] Sauvegarde de la progression
+- [ ] Gestion du placeholder `{name}`
+- [ ] Gestion des speakers dynamiques
+- [ ] Slots personnages (2 max, style Fire Emblem)
+
+---
+
+## ❤️ PHASE 2 — Personnages & Affinité
+
+### Characters
+
+- [ ] Modèle Character
+  - id
+  - name
+  - avatar
+  - active
+
+### Affinity
+
+- [ ] Stockage dans PlayerState.affection (JSON)
+
+Exemple :
+
+```json
+{
+  "alice": 12,
+  "bob": -3
+}
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+- [ ] GET /me/affinity
+- [ ] PATCH /me/affinity
+- [ ] Effets de choix (affection + / -)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## 🗺️ PHASE 3 — Navigation & UI
+
+### Pages
+
+- [ ] Login
+- [ ] Menu principal
+- [ ] Sélection de chapitre
+- [ ] Page dialogue
+- [ ] Fiche personnage
+
+### UX
+
+- [ ] Sons de feedback (skip, choix)
+- [ ] Animations simples (Framer motion)
+- [ ] Éran d'entrée swagg
+
+---
+
+## 🧪 PHASE 4 — Qualité & Tooling
+
+- [ ] Validation des données API
+- [ ] Gestion d'erreurs propres
+- [ ] Prisma seed (chapter + dialogue)
+- [ ] Mode debug (reset playerState)
+- [ ] Sauvegardes auto
+
+---
+
+## 💰 PHASE 5 — OPTIONNEL / PLUS TARD
+
+- [ ] Système de points journalier
+- [ ] Chapitres payants
+- [ ] Notifications PWA
+- [ ] OST
+- [ ] Illustrations custom
+
+---
+
+## 🛑 RÈGLES D’OR
+
+- Pas d’optimisation prématurée
+- Pas de sur-modélisation DB
+- JSON pour les dialogues
+- Prisma = stockage, pas moteur narratif
+- Un chapitre jouable > 10 features bancales
